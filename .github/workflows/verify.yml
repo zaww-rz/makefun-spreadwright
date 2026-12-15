@@ -1,0 +1,16 @@
+name: verify
+on: [push]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check game sources
+        run: for f in game/src/*.js; do node --check "$f"; done
+      - name: Logic tests (24 scenes / 192 planted / 12 themes / 12 types)
+        run: node test.mjs
+      - name: Hand-in builds dossier
+        run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts && ls -la out out/game out/screenshots
