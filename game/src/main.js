@@ -221,8 +221,8 @@ function drawHeader() {
   ctx.fillRect(0, 0, W, 56);
   text('SPREADWRIGHT', 22, 29, 32, '#ffea00', 'left', 900);
   text('Unfound forgeries infect neighbours — hunt before it spreads!', 308, 29, 20, '#ffffff', 'left', 800);
-  text('24 SCENES • 192 FORGERIES', 1258, 19, 16, '#c77dff', 'right', 900);
-  text('12 THEMES • 12 TYPES', 1258, 41, 16, '#c77dff', 'right', 900);
+  text('24 SCENES • 192 FORGERIES', 1258, 19, 17, '#e0aaff', 'right', 900);
+  text('12 THEMES • 12 FORGERY TYPES', 1258, 41, 17, '#e0aaff', 'right', 900);
 }
 
 function drawHud() {
@@ -248,13 +248,13 @@ function drawHud() {
   roundRect(ctx, 442, 98, 100 * Math.max(0, game.timeLeft / game.built.scene.timeLimit), 8, 4);
   ctx.fillStyle = secs <= 20 ? '#ff2e55' : '#ffd166'; ctx.fill();
   text(`SCORE ${game.score.banked}`, 640, 87, 24, '#ffd166', 'center', 900);
-  roundRect(ctx, 724, 62, 252, 48, 12);
+  roundRect(ctx, 712, 62, 236, 48, 12);
   ctx.fillStyle = game.score.unbanked > 0 ? '#7b2d8b' : '#2c2145'; ctx.fill();
   ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 2.4; ctx.stroke();
-  text(`UNBANKED ${game.score.unbanked} ×${game.score.multiplier}`, 850, 87, 23, '#ffffff', 'center', 900);
-  button('bank', 986, 62, 118, 48, 'BANK ⬢', game.score.unbanked > 0 ? '#ffb703' : '#574b7a', '#241243', 23);
-  button('hint', 1112, 62, 76, 48, 'HINT −½', '#118ab2', '#ffffff', 16);
-  button('flicker', 1194, 62, 72, 48, `FLICK ${game.score.flickerCharges}`, '#06d6a0', '#07332a', 15);
+  text(`UNBANKED ${game.score.unbanked} ×${game.score.multiplier}`, 830, 87, 22, '#ffffff', 'center', 900);
+  button('bank', 956, 62, 104, 48, 'BANK ⬢', game.score.unbanked > 0 ? '#ffb703' : '#574b7a', '#241243', 22);
+  button('hint', 1068, 62, 96, 48, 'HINT −½', '#118ab2', '#ffffff', 17);
+  button('flicker', 1172, 62, 94, 48, `FLICK ${game.score.flickerCharges}`, '#06d6a0', '#07332a', 16);
 }
 
 function drawPanel(panelX, objects, label, isAltered) {
@@ -270,9 +270,9 @@ function drawPanel(panelX, objects, label, isAltered) {
     for (const d of game.built.differences) {
       if (d.infected && !d.found) {
         drawTendril(ctx, d.parentX, d.parentY, d.altX, d.altY, game.pulse);
-        roundRect(ctx, Math.min(SCENE_W - 132, Math.max(6, d.altX - 62)), Math.max(6, d.altY - 86), 124, 27, 8);
+        roundRect(ctx, Math.min(SCENE_W - 146, Math.max(6, d.altX - 69)), Math.max(6, d.altY - 90), 138, 30, 8);
         ctx.fillStyle = '#ff2e88'; ctx.fill();
-        text('INFECTED! +1', Math.min(SCENE_W - 70, Math.max(68, d.altX)), Math.max(20, d.altY - 72), 16, '#ffffff', 'center', 900);
+        text('INFECTED! +1', Math.min(SCENE_W - 77, Math.max(75, d.altX)), Math.max(21, d.altY - 74), 17, '#ffffff', 'center', 900);
       }
     }
   }
@@ -513,6 +513,19 @@ function qaPreset(name) {
     game.score.streak = 4;
     game.score.multiplier = 4;
     game.timeLeft = 97;
+    game.floaters.push({ x: 640, y: 150, text: 'COUNTER WENT UP!', color: '#ffea00', life: 999 });
+    if (child) {
+      // frozen infection burst: juice proof around the newborn forgery
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const r = 46 + (i % 3) * 14;
+        game.particles.push({
+          x: RIGHT_X + child.altX + Math.cos(a) * r,
+          y: PANEL_Y + child.altY + Math.sin(a) * r * 0.8,
+          vx: 0, vy: 0, life: 999, color: i % 2 ? '#c77dff' : '#ff2e88', r: 4.5,
+        });
+      }
+    }
     say('It spread! A neighbour is infected — 4 still hiding.', 999);
   } else if (name === 'hint') {
     markFound(3);

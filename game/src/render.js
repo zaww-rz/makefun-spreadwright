@@ -370,8 +370,16 @@ export function drawObject(ctx, obj) {
 // Purple tendril from a spreading forgery to the neighbour it infected.
 export function drawTendril(ctx, x1, y1, x2, y2, pulse) {
   ctx.save();
+  // glow underlay so the infection path reads at thumbnail size
+  ctx.strokeStyle = 'rgba(199,125,255,0.45)';
+  ctx.lineWidth = 13 + Math.sin(pulse * 6) * 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 46, x2, y2);
+  ctx.stroke();
   ctx.strokeStyle = '#8b2fc9';
-  ctx.lineWidth = 5 + Math.sin(pulse * 6) * 1.4;
+  ctx.lineWidth = 6.5 + Math.sin(pulse * 6) * 1.4;
   ctx.setLineDash([10, 7]);
   ctx.lineDashOffset = -pulse * 40;
   ctx.beginPath();
@@ -413,12 +421,12 @@ export function drawSpreadMeter(ctx, x, y, frac, pulse) {
   ctx.beginPath(); ctx.arc(0, 0, 40, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); ctx.stroke();
   if (frac > 0.55) {
     const wob = Math.sin(pulse * 8) * 2;
-    roundRect(ctx, -52, -78 + wob, 104, 26, 8);
+    roundRect(ctx, -60, -82 + wob, 120, 30, 8);
     ctx.fillStyle = '#8b2fc9'; ctx.fill(); ink(ctx, 2.4);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 15px system-ui, sans-serif';
+    ctx.font = '900 17px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('SPREADING!', 0, -64 + wob);
+    ctx.fillText('SPREADING!', 0, -66 + wob);
   }
   ctx.restore();
 }
